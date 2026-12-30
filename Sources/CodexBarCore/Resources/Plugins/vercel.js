@@ -96,6 +96,8 @@ defineProvider({
           title: "Token Pass monthly",
           window: {
             usedPercent: ctx.pct(monthlyUsed, monthlyGrant),
+            // 30-day sentinel; the app resolves the real calendar month from resets_at for pace.
+            windowMinutes: 43200,
             resetsAt: monthlyReset,
             resetDescription: monthlyAmounts,
           },

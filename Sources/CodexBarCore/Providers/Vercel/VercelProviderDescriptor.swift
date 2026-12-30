@@ -27,6 +27,15 @@ public enum VercelProviderDescriptor {
         progressColorStyle: .label,
         noDataMessage: "Vercel AI Gateway cost history is not available.",
         history: .unavailable,
+        // The shared descriptor also serves the personal-budget view, whose monthly primary reports the real
+        // 28-31 day month length. Match that whole range so every Vercel monthly window gets calendar-month
+        // pace; only the Token Pass monthly sentinel is expanded from its reset date.
+        pace: ProviderPaceCapability(
+            resetWindowPace: .custom { window, _ in
+                guard let minutes = window.windowMinutes else { return false }
+                return (28 * 24 * 60)...(31 * 24 * 60) ~= minutes
+            },
+            inferredMonthlyDuration: .windowDuration(minutes: ProviderPaceCapability.monthlyWindowSentinelMinutes)),
         burnDownWidgetSelectable: false,
         environmentKey: "AI_GATEWAY_API_KEY",
         missingCredentialMessage: { _ in

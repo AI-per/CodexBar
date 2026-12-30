@@ -502,7 +502,7 @@ struct UsageStoreSessionQuotaTransitionTests {
                         title: "Token Pass monthly",
                         window: RateWindow(
                             usedPercent: used,
-                            windowMinutes: nil,
+                            windowMinutes: ProviderPaceCapability.monthlyWindowSentinelMinutes,
                             resetsAt: nil,
                             resetDescription: nil)),
                 ],

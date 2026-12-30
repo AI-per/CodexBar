@@ -220,7 +220,7 @@ struct ProviderPaceCapabilityTests {
         case .amp:
             return window.windowMinutes != nil && window.resetDescription?.hasPrefix("renews in ") == true
         case .alibaba, .alibabatokenplan, .claude, .codex, .commandcode, .doubao, .kiro, .mimo, .notion, .ollama,
-             .opencodego, .stepfun:
+             .opencodego, .stepfun, .vercel:
             return window.windowMinutes == self.monthlyWindowSentinelMinutes
         default:
             return false
@@ -238,7 +238,7 @@ struct ProviderPaceCapabilityTests {
             window.windowMinutes == self.monthlyWindowSentinelMinutes
                 && window.resetDescription == "MCP"
         case .alibaba, .alibabatokenplan, .claude, .commandcode, .doubao, .kiro, .mimo, .notion, .ollama,
-             .opencodego, .stepfun:
+             .opencodego, .stepfun, .vercel:
             window.windowMinutes == self.monthlyWindowSentinelMinutes
         default:
             false

@@ -2762,7 +2762,7 @@ struct MenuBarLayoutRendererTests {
             title: "Token Pass monthly",
             window: RateWindow(
                 usedPercent: 4,
-                windowMinutes: nil,
+                windowMinutes: ProviderPaceCapability.monthlyWindowSentinelMinutes,
                 resetsAt: self.now.addingTimeInterval(24 * 60 * 60),
                 resetDescription: "$0.80 / $20.00"))
         let snapshot = UsageSnapshot(

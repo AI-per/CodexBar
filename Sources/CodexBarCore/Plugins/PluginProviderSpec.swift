@@ -57,6 +57,8 @@ public struct PluginProviderSpec: Sendable {
     public var settingsSection: ProviderSettingsSectionRegistration?
     public var pluginResultPolicy = ProviderPluginResultPolicy()
     public var history: ProviderHistoryCapability = .optIn
+    /// Named pace capability, forwarded to the descriptor so plugin providers can offer monthly pace windows.
+    public var pace: ProviderPaceCapability = .unsupported
     /// Plugins stay out of the per-provider widget picker unless they opt in; each opt-in also needs a
     /// literal `ProviderChoice` case because AppIntents extracts that enum statically.
     public var widgetSelectable = false
@@ -171,6 +173,7 @@ public struct PluginProviderSpec: Sendable {
                 noDataMessage: { self.noDataMessage },
                 isUsageUnavailable: self.isCostUsageUnavailable,
                 chartCalendar: self.chartCalendar),
+            pace: self.pace,
             history: self.history,
             presentation: self.presentation,
             fetchPlan: fetchPlan,

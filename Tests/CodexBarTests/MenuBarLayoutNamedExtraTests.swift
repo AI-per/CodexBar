@@ -89,6 +89,25 @@ struct MenuBarLayoutNamedExtraTests {
     }
 
     @Test
+    func `Vercel Token Pass monthly offers a pace chip when the window carries the monthly sentinel`() {
+        let resetsAt = Date().addingTimeInterval(20 * 24 * 60 * 60)
+        let monthly = NamedRateWindow(
+            id: VercelProviderDescriptor.tokenPassMonthlyWindowID,
+            title: "Token Pass monthly",
+            window: RateWindow(
+                usedPercent: 20,
+                windowMinutes: ProviderPaceCapability.monthlyWindowSentinelMinutes,
+                resetsAt: resetsAt,
+                resetDescription: "$1.00 / $5.00"))
+        let snapshot = UsageSnapshot(primary: nil, secondary: nil, extraRateWindows: [monthly], updatedAt: Date())
+        #expect(MenuBarLayoutNamedExtra.availableTokens(provider: .vercel, snapshot: snapshot)
+            == [.extraPercent(id: VercelProviderDescriptor.tokenPassMonthlyWindowID)])
+        let paceTokens = MenuBarLayoutNamedExtra.availablePaceTokens(provider: .vercel, snapshot: snapshot)
+        #expect(paceTokens == [.extraPace(id: VercelProviderDescriptor.tokenPassMonthlyWindowID)])
+        #expect(paceTokens.map { $0.editorLabel(provider: .vercel) } == ["Token Pass monthly pace"])
+    }
+
+    @Test
     func `saved Grok Bot selection decodes without losing reset choices`() throws {
         let json = """
         {"lines":[[{"icon":{}},{"windowResetCountdown":{"window":"weekly"}},

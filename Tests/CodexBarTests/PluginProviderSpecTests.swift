@@ -166,6 +166,22 @@ struct PluginProviderSpecTests {
         #expect(ZenMuxProviderDescriptor.spec.apiKeyField?.action?.url == "https://zenmux.ai/platform/management")
         #expect(AiAndProviderDescriptor.spec.apiKeyField?.action?.url == "https://console.aiand.com")
     }
+
+    @Test
+    func `plugin specs forward their pace capability to the descriptor`() {
+        let now = Date()
+        let monthly = RateWindow(
+            usedPercent: 10,
+            windowMinutes: ProviderPaceCapability.monthlyWindowSentinelMinutes,
+            resetsAt: now.addingTimeInterval(60 * 60),
+            resetDescription: nil)
+        let vercel = VercelProviderDescriptor.descriptor.pace
+        #expect(vercel.supportsResetWindowPace(window: monthly, now: now))
+        #expect(vercel.usesInferredMonthlyDuration(window: monthly))
+        let atlas = AtlasCloudProviderDescriptor.descriptor.pace
+        #expect(!atlas.supportsResetWindowPace(window: monthly, now: now))
+        #expect(!atlas.usesInferredMonthlyDuration(window: monthly))
+    }
 }
 
 extension PluginProviderSpecTests {

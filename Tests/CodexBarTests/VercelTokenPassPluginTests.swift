@@ -68,13 +68,69 @@ struct VercelTokenPassPluginTests {
         #expect(monthly.id == "token-pass-monthly")
         #expect(monthly.title == "Token Pass monthly")
         #expect(abs(monthly.window.usedPercent - 38.3) < 0.001)
-        #expect(monthly.window.windowMinutes == nil)
+        #expect(monthly.window.windowMinutes == ProviderPaceCapability.monthlyWindowSentinelMinutes)
         #expect(monthly.window.resetsAt == monthlyReset)
         #expect(monthly.window.resetDescription == "$7.66 / $20.00")
         let extras = ProviderDescriptorRegistry.descriptor(for: .vercel)
             .presentation.extraRateWindows(snapshot: snapshot)
         #expect(extras.map(\.id) == ["token-pass-monthly"])
         #expect(extras.first?.title == "Token Pass monthly")
+    }
+
+    @Test
+    func `monthly window declares calendar-month pace for its sentinel and budget month lengths`() throws {
+        let capability = ProviderDescriptorRegistry.descriptor(for: .vercel).pace
+        let now = try #require(ISO8601DateParser.parse("2027-01-15T00:00:00Z"))
+        let januaryReset = try #require(ISO8601DateParser.parse("2027-01-28T08:00:00Z"))
+        let sentinel = RateWindow(
+            usedPercent: 20,
+            windowMinutes: ProviderPaceCapability.monthlyWindowSentinelMinutes,
+            resetsAt: januaryReset,
+            resetDescription: "$1.00 / $5.00")
+        #expect(capability.supportsResetWindowPace(window: sentinel, now: now))
+        #expect(capability.usesInferredMonthlyDuration(window: sentinel))
+        #expect(capability.resolvedResetWindowForPace(sentinel).windowMinutes == 31 * 24 * 60)
+        // Personal-budget monthly windows report the real month length; the 28-31 day rule must cover them too.
+        for minutes in [28, 29, 30, 31].map({ $0 * 24 * 60 }) {
+            let budgetMonth = RateWindow(
+                usedPercent: 20,
+                windowMinutes: minutes,
+                resetsAt: januaryReset,
+                resetDescription: "$1.00 / $5.00")
+            #expect(capability.supportsResetWindowPace(window: budgetMonth, now: now))
+        }
+        let weekly = RateWindow(usedPercent: 20, windowMinutes: 10080, resetsAt: januaryReset, resetDescription: nil)
+        #expect(!capability.supportsResetWindowPace(window: weekly, now: now))
+        // Non-sentinel real month lengths pass the range rule unchanged; 30-day months equal the sentinel.
+        let februaryReset = try #require(ISO8601DateParser.parse("2027-03-01T00:00:00Z"))
+        let february = RateWindow(
+            usedPercent: 20,
+            windowMinutes: 28 * 24 * 60,
+            resetsAt: februaryReset,
+            resetDescription: "$1.00 / $5.00")
+        #expect(capability.supportsResetWindowPace(window: february, now: now))
+        #expect(!capability.usesInferredMonthlyDuration(window: february))
+        #expect(capability.resolvedResetWindowForPace(february).windowMinutes == 28 * 24 * 60)
+        let aprilReset = try #require(ISO8601DateParser.parse("2027-05-01T00:00:00Z"))
+        let april = RateWindow(
+            usedPercent: 20,
+            windowMinutes: 30 * 24 * 60,
+            resetsAt: aprilReset,
+            resetDescription: "$1.00 / $5.00")
+        #expect(capability.usesInferredMonthlyDuration(window: april))
+        #expect(capability.resolvedResetWindowForPace(april).windowMinutes == 30 * 24 * 60)
+        let tooShort = RateWindow(
+            usedPercent: 20,
+            windowMinutes: 27 * 24 * 60,
+            resetsAt: januaryReset,
+            resetDescription: nil)
+        let tooLong = RateWindow(
+            usedPercent: 20,
+            windowMinutes: 32 * 24 * 60,
+            resetsAt: januaryReset,
+            resetDescription: nil)
+        #expect(!capability.supportsResetWindowPace(window: tooShort, now: now))
+        #expect(!capability.supportsResetWindowPace(window: tooLong, now: now))
     }
 
     @Test
